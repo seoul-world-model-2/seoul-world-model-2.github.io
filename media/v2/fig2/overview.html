@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agentic workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  @page { size: 495pt 240pt; margin: 0; }
+  :root {
+    /* Bootstrap 5.3 tokens */
+    --bs-body-color: #212529;
+    --bs-secondary-color: #6c757d;
+    --bs-border-color: #dee2e6;
+    --bs-secondary-bg: #e9ecef;
+    --bs-tertiary-bg: #f8f9fa;
+    --bs-dark: #212529;
+    --bs-code-color: #d63384;
+    --bs-success: #198754; --bs-success-subtle: #d1e7dd; --bs-success-emph: #0a3622; --bs-success-bd: #a3cfbb;
+    --bs-teal:    #20c997; --bs-teal-subtle:    #d2f4ea; --bs-teal-emph:    #0d503c; --bs-teal-bd:    #a6e9d5;
+    --bs-info:    #0dcaf0; --bs-info-subtle:    #cff4fc; --bs-info-emph:    #055160; --bs-info-bd:    #9eeaf9;
+    --bs-primary: #0d6efd; --bs-primary-subtle: #cfe2ff; --bs-primary-emph: #052c65; --bs-primary-bd: #9ec5fe;
+    --bs-purple:  #6f42c1; --bs-purple-subtle:  #e2d9f3; --bs-purple-emph:  #2c1a4d; --bs-purple-bd:  #c5b3e6;
+    --radius: 3pt; --radius-sm: 2pt;
+    --gap: 7pt;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 495pt; height: 240pt; background: #fff; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 6pt; line-height: 1.25; color: var(--bs-body-color);
+    padding: 3pt;
+    display: flex; flex-direction: column; gap: 4pt;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  b { font-weight: 600; }
+  .mono, .code, .prompt td.k { font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .muted { color: var(--bs-secondary-color); }
+
+  /* ---- Row 1: input-group search -> agent badge ---- */
+  .top { display: flex; align-items: stretch; gap: 5pt; height: 21pt; }
+  .input-group { flex: 1; display: flex; align-items: stretch; }
+  .input-group > * { border: .6pt solid var(--bs-border-color); }
+  .igt {
+    display: flex; align-items: center; padding: 0 5pt; background: var(--bs-secondary-bg);
+    border-radius: var(--radius) 0 0 var(--radius); border-right: 0;
+    font-size: 5.8pt; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap;
+  }
+  .form-control {
+    flex: 1; display: flex; align-items: center; padding: 0 6pt; background: #fff;
+    border-left: 0; border-right: 0;
+    font-size: 6.8pt; line-height: 1.2;
+  }
+  .form-control b { color: var(--bs-success); }
+  .btn-success {
+    display: flex; align-items: center; justify-content: center; width: 18pt;
+    background: var(--bs-secondary-color); border-color: var(--bs-secondary-color); border-radius: 0 var(--radius) var(--radius) 0;   /* Bootstrap secondary gray */
+  }
+  .btn-success svg { width: 8pt; height: 8pt; }
+  .arrow-r { align-self: center; width: 12pt; height: 6pt; flex: none; }
+  .agent {
+    display: flex; align-items: center; gap: 4pt; padding: 0 8pt 0 4pt;
+    border-radius: 50rem; background: #fff; color: var(--bs-body-color);
+    border: .6pt solid var(--bs-border-color);
+    font-size: 7pt; font-weight: 600; white-space: nowrap;
+  }
+  .agent img { width: 13pt; height: 13pt; }
+
+  /* ---- Row 2: five stage cards ---- */
+  .stages { flex: 1; display: flex; align-items: stretch; min-height: 0; }
+  .card {
+    display: flex; flex-direction: column; min-width: 0;
+    border: .6pt solid var(--bs-border-color); border-radius: var(--radius); background: #fff;
+    overflow: hidden;   /* no box-shadow: Chrome flattens it into gray rectangles in the PDF */
+  }
+  .c1 { width: 88pt; } .c2 { width: 96pt; } .c3 { width: 94pt; } .c4 { width: 95pt; } .c5 { width: 88pt; }
+  .card-header { padding: 3pt 4pt 3.2pt 3.5pt; border-bottom: .6pt solid; min-height: 24.5pt; }
+  .card-header .t { display: flex; align-items: center; gap: 2.4pt; font-size: 6.4pt; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+  .card-header .s { font-size: 5.5pt; margin-top: 1pt; line-height: 1.3; padding-left: 11.4pt; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 9pt; height: 7.6pt; padding: 0 1.8pt;
+           border-radius: 50rem; font-size: 5.2pt; font-weight: 700; line-height: 1; }
+  .card-body { flex: 1; display: flex; flex-direction: column; gap: 2.6pt; padding: 2.8pt 3pt 3pt; min-height: 0; }
+
+  .c1 .card-header { background: var(--bs-success-subtle); border-color: var(--bs-success-bd); color: var(--bs-success-emph); }
+  .c2 .card-header { background: var(--bs-teal-subtle);    border-color: var(--bs-teal-bd);    color: var(--bs-teal-emph); }
+  .c3 .card-header { background: var(--bs-info-subtle);    border-color: var(--bs-info-bd);    color: var(--bs-info-emph); }
+  .c4 .card-header { background: var(--bs-primary-subtle); border-color: var(--bs-primary-bd); color: var(--bs-primary-emph); }
+  .c5 .card-header { background: var(--bs-purple-subtle);  border-color: var(--bs-purple-bd);  color: var(--bs-purple-emph); }
+  /* .text-bg-* rule: white text on success/primary/purple, dark text on teal/info */
+  .c1 .badge { background: var(--bs-success); color: #fff; }
+  .c2 .badge { background: var(--bs-teal);    color: #000; }
+  .c3 .badge { background: var(--bs-info);    color: #000; }
+  .c4 .badge { background: var(--bs-primary); color: #fff; }
+  .c5 .badge { background: var(--bs-purple);  color: #fff; }
+
+  /* tool = list-group-item */
+  .tool { display: flex; align-items: center; gap: 2.6pt; padding: 1.6pt 2.6pt; background: var(--bs-tertiary-bg);
+          border: .6pt solid var(--bs-border-color); border-radius: var(--radius-sm); }
+  .tool img { width: 9pt; height: 9pt; flex: none; }
+  .tool .k { font-weight: 600; font-size: 5.8pt; line-height: 1.15; }
+  .tool .v { display: block; color: var(--bs-secondary-color); font-size: 5.5pt; line-height: 1.15; }
+
+  /* pre/code as in the Bootstrap docs */
+  .code {
+    background: var(--bs-tertiary-bg); color: var(--bs-body-color); border: .6pt solid var(--bs-border-color);
+    border-radius: var(--radius-sm); font-size: 5.5pt; line-height: 1.32; padding: 2.2pt 2.8pt; white-space: pre;
+  }
+  .code .f { color: #0a58ca; } .code .q { color: var(--bs-code-color); } .code .c { color: var(--bs-secondary-color); }
+
+  .lbl { font-size: 5.9pt; font-weight: 600; }
+  .note { font-size: 5.5pt; color: var(--bs-secondary-color); line-height: 1.25; }
+  .img { display: block; width: 100%; border-radius: var(--radius-sm); border: .6pt solid var(--bs-border-color);
+         background-repeat: no-repeat; background-color: #fff; }
+  .map { aspect-ratio: 1 / 1; background-image: url(assets/map_namsan.jpg); background-size: 170%; background-position: 54% 44%; }
+  .frust { aspect-ratio: 1.7 / 1; background-image: url(assets/camera_frustums.png); background-size: 104%; background-position: 40% 42%; border: 0; }
+  img.fit { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
+
+  .pill { display: inline-block; border-radius: 50rem; padding: 1pt 4pt; font-size: 5.5pt; font-weight: 600; white-space: nowrap;
+          background: var(--bs-success-subtle); color: var(--bs-success-emph); border: .6pt solid var(--bs-success-bd); }
+  .scale { display: flex; justify-content: space-between; font-size: 5.5pt; color: var(--bs-secondary-color); margin-top: .8pt; }
+
+  .alert { border: .6pt solid var(--bs-teal-bd); background: var(--bs-teal-subtle); color: var(--bs-teal-emph);
+           border-radius: var(--radius-sm); padding: 2pt 2.6pt; display: flex; flex-direction: column; gap: 1.2pt; }
+  .math { font-size: 6pt !important; font-family: "Times New Roman", Times, serif; font-size: 6.6pt; line-height: 1.3; text-align: center; color: var(--bs-body-color); white-space: nowrap; }
+  .math sub { font-size: 70%; vertical-align: -0.3em; line-height: 0; }
+
+  .legend { display: flex; gap: 5pt; font-size: 5.5pt; color: var(--bs-secondary-color); white-space: nowrap; }
+  .legend i { display: inline-block; width: 7pt; border-top: 1.2pt solid; vertical-align: middle; margin-right: 1.6pt; }
+
+  /* Modules I-III: keep each label with its picture and spread the groups evenly down the card */
+  .c1 .card-body, .c2 .card-body, .c3 .card-body { justify-content: space-between; }
+  .grp { display: flex; flex-direction: column; gap: 1.6pt; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2pt; }
+  .thumbs img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 1pt; }
+  .grid-h { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4pt; font-size: 5.6pt; font-weight: 600; text-align: center; color: var(--bs-primary-emph); }
+
+  .prompt { border: .6pt solid var(--bs-border-color); border-radius: var(--radius-sm); overflow: hidden; }
+  .prompt .ttl { background: var(--bs-tertiary-bg); border-bottom: .6pt solid var(--bs-border-color);
+                 padding: 1.2pt 2.6pt; font-size: 5.5pt; font-weight: 600; color: var(--bs-primary-emph); }
+  .prompt table { border-collapse: collapse; width: 100%; }
+  .prompt td { font-size: 5.5pt; line-height: 1.25; vertical-align: top; padding: .8pt 2.4pt; border-top: .5pt solid var(--bs-border-color); }
+  .prompt tr:first-child td { border-top: 0; }
+  .prompt td.k { color: var(--bs-code-color); white-space: nowrap; padding-right: 1pt; }
+
+  /* two real frames of the generated video, filling the card height left above the Agent response */
+  .seq { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 1.6pt; }
+  .seq figure { position: relative; flex: 1 1 0; min-height: 0; margin: 0; }
+  .seq img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%;
+             border-radius: var(--radius-sm); border: .6pt solid var(--bs-border-color); }
+  .seq figcaption { position: absolute; left: 1.8pt; bottom: 1.8pt; padding: .5pt 2.2pt; border-radius: 50rem;
+                    background: rgba(33,37,41,.72); color: #fff; font-size: 5.5pt; font-weight: 600; line-height: 1.2; }
+
+  .resp { border: .6pt solid var(--bs-border-color); border-radius: var(--radius-sm); overflow: hidden; }
+  .resp .ttl { display: flex; align-items: center; gap: 2.4pt; background: var(--bs-purple-subtle); color: var(--bs-purple-emph);
+               border-bottom: .6pt solid var(--bs-purple-bd); padding: 1.2pt 2.6pt; font-size: 5.6pt; font-weight: 600; }
+  .resp .ttl img { width: 8pt; height: 8pt; }
+  .resp table { border-collapse: collapse; width: 100%; }
+  .resp td { font-size: 5.5pt; padding: .9pt 2.2pt; line-height: 1.2; }
+  .resp tr:nth-child(odd) td { background: rgba(0,0,0,.05); }
+  .resp td.v { text-align: right; font-weight: 600; white-space: nowrap; }
+  .resp .note { padding: 1.4pt 2.6pt 1.8pt; border-top: .5pt solid var(--bs-border-color); }
+
+  /* forward / feedback arrows between cards */
+  .link { width: var(--gap); flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2pt; }
+  .link svg { width: var(--gap); height: 5pt; display: block; }
+
+  /* ---- Row 3: legend ---- */
+  .foot { display: flex; gap: 10pt; font-size: 5.7pt; height: 7pt; align-items: center; padding-left: 1pt; color: var(--bs-secondary-color); }
+  .foot span { display: inline-flex; align-items: center; gap: 2.5pt; }
+  .foot svg { width: 11pt; height: 5pt; }
+  .foot .g { color: var(--bs-success); }
+
+  /* ===== v3 (2026-11-17): centered query, SWM2 Agent harness around the five modules, Fig. 1 v3 look ===== */
+  body { font-family: "Arimo", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 6.3pt; gap: 0; padding: 3pt; }
+  .mono, .code, .json { font-family: "Cousine", Menlo, monospace; }
+  b { font-weight: 700; }
+
+  /* row 1: centered search bar */
+  .top { justify-content: center; height: auto; gap: 0; }
+  .search { display: flex; align-items: center; gap: 4pt; width: fit-content; max-width: 470pt; padding: 1.6pt 2.4pt 1.6pt 2.8pt; border: .6pt solid var(--bs-border-color);
+            border-radius: 50pt; background: #fff; }
+  .search .lab { flex: none; padding: 1.4pt 4pt; border-radius: 50pt; background: var(--bs-secondary-bg); font-size: 5.8pt; font-weight: 700;
+                 letter-spacing: .03em; text-transform: uppercase; color: var(--bs-secondary-color); }
+  .search .qtext { flex: none; font-size: 7.2pt; line-height: 1.2; text-align: center; white-space: nowrap; }
+  .search .qtext b { color: var(--bs-success); }
+  .search .go { flex: none; width: 13pt; height: 13pt; border-radius: 50%; background: var(--bs-secondary-color); display: flex; align-items: center; justify-content: center; }
+  .search .go svg { width: 7pt; height: 7pt; }
+  .down { display: flex; justify-content: center; height: 11.5pt; }
+  .down svg { width: 6pt; height: 4.6pt; margin-top: .3pt; }
+
+  /* the SWM2 Agent harness: one soft container around the modules, its name pill on the top edge */
+  .harness { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; gap: 3pt;
+             background: var(--bs-tertiary-bg); border: .6pt solid var(--bs-border-color); border-radius: 7pt; padding: 9.5pt 3pt 2.6pt; }
+  .harness > .agentpill { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
+             display: flex; align-items: center; gap: 3pt; padding: 1.6pt 7pt 1.6pt 3pt; border-radius: 50pt; background: #fff;
+             border: .6pt solid var(--bs-border-color); font-size: 7.6pt; font-weight: 700; white-space: nowrap; }
+  .harness > .agentpill img { width: 11pt; height: 11pt; }
+  .stages { gap: 0; }
+  .card { border-radius: 5pt; }
+  .c1 { width: 88pt; } .c2 { width: 94pt; } .c3 { width: 93pt; } .c4 { width: 95pt; } .c5 { width: 88pt; }
+  .link { width: 6pt; }
+  .link svg { width: 6pt; }
+  .card-header { min-height: 0; padding: 2.4pt 1.6pt 2.4pt 2.2pt; }
+  .card-header .t { font-size: 6.6pt; gap: 2pt; letter-spacing: -.01em; }
+  .badge { min-width: 9.4pt; height: 8.2pt; font-size: 5.6pt; }
+  .card-body { gap: 2.4pt; padding: 2.4pt 2.4pt 2.6pt; }
+
+  /* tool / code blocks with an agent.py header, as Fig. 1 v3 */
+  .blk { background: #fff; border: .6pt solid var(--bs-border-color); border-radius: 3pt; overflow: hidden; min-width: 0; }
+  .blk .ttl { display: flex; align-items: center; gap: 2pt; padding: 1.2pt 2.8pt; border-bottom: .6pt solid var(--bs-border-color);
+              background: var(--bs-tertiary-bg); font-size: 5.8pt; font-weight: 700; color: var(--bs-secondary-color); white-space: nowrap; }
+  .blk .ttl svg { width: 5.6pt; height: 5.6pt; flex: none; }
+  .blk .code { border: 0; border-radius: 0; background: #fff; font-size: 5.5pt; line-height: 1.28; padding: 1.6pt 2pt 1.8pt; }
+  .tool { padding: 1.6pt 2.6pt; border-radius: 3pt; background: #fff; }
+  .tool .k { font-size: 6.1pt; } .tool .v { font-size: 5.7pt; }
+  .tool img { width: 10pt; height: 10pt; }
+  .lbl { font-size: 6.2pt; font-weight: 700; }
+  .note, .scale, .legend { font-size: 5.7pt; }
+  .pill { font-size: 5.8pt; }
+  .grid-h { font-size: 5.9pt; }
+
+  /* JSON prompt block */
+  .json { font-size: 5.5pt; letter-spacing: -.025em; line-height: 1.24; padding: 1.6pt 2pt 1.8pt; white-space: pre; color: var(--bs-body-color); background: #fff; }
+  .json .k { color: #d63384; } .json .s { color: #146c43; } .json .p { color: var(--bs-secondary-color); }
+
+  .resp { border-radius: 3pt; }
+  .resp .ttl { font-size: 6pt; font-weight: 700; padding: 1.4pt 2.8pt; }
+  .resp td { font-size: 5.5pt; padding: 1pt 1.4pt; white-space: nowrap; }
+  .resp tr:nth-child(odd) td { background: rgba(0,0,0,.05); }
+  .resp tr td { border-top: .5pt solid var(--bs-secondary-bg); } .resp tr:first-child td { border-top: 0; }
+  .resp .note { font-size: 5.6pt; }
+  .seq figcaption { font-size: 5.7pt; }
+  .math { font-size: 6.1pt; letter-spacing: -.01em; }
+  .alert { padding: 1.8pt 2pt; }
+  .alert .lbl { font-size: 6pt; }
+  .c4 .thumbs img { aspect-ratio: 2 / 1; }
+  .blk.jsonblk .ttl { background: var(--bs-primary-subtle); border-bottom-color: var(--bs-primary-bd); color: var(--bs-primary-emph); }
+  .blk.jsonblk { border-color: var(--bs-primary-bd); }
+  .math { font-family: "Tinos", "Times New Roman", Times, serif !important; }
+  .foot { height: auto; font-size: 5.9pt; padding-left: 1pt; }
+</style>
+
+<style>
+  html { overflow: hidden; }
+  body.fit { transform-origin: 0 0; }
+  .fx { transition: box-shadow .5s ease, filter .5s ease, opacity .6s ease, transform .6s ease; }
+  .hl { box-shadow: 0 0 0 1.1pt var(--hl, #05C27A), 0 0 7pt 1pt var(--hl, #05C27A) !important; }
+  .pre { opacity: 0; transform: translateY(4pt); }
+  @keyframes flow { to { stroke-dashoffset: -6; } }
+  @keyframes flowb { to { stroke-dashoffset: 6; } }
+  .fl { stroke-dasharray: 1.6 1.4; animation: flow .9s linear infinite; }
+  .flb { stroke-dasharray: 1.6 1.4; animation: flowb .9s linear infinite; }
+</style>
+<style>
+  .c1 { --hl: #198754; } .c2 { --hl: #20c997; } .c3 { --hl: #0dcaf0; } .c4 { --hl: #0d6efd; } .c5 { --hl: #6f42c1; }
+  .search.hl { --hl: #198754; } .agentpill.hl { --hl: #6c757d; }
+  .card { position: relative; }
+  .link svg line { transition: opacity .3s; }
+  .foot span { transition: opacity .4s; }
+  .foot.on-f .g, .foot.on-b span:not(.g) { opacity: .35; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="search"><span class="lab">User query</span>
+    <span class="qtext">What if <b>heavy rain (100&nbsp;mm/h)</b> hits <b>Namsan Mountain, Seoul</b>? Show the flood and estimate the damage.</span>
+    <span class="go"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.6" fill="none" stroke="#fff" stroke-width="1.9"/><line x1="10" y1="10" x2="14.2" y2="14.2" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg></span></div>
+</div>
+<div class="down"><svg viewBox="0 0 6 4.6"><line x1="3" y1="0" x2="3" y2="2.4" stroke="#198754" stroke-width="1"/><path d="M1 2 L3 4.6 L5 2 Z" fill="#198754"/></svg></div>
+<div class="harness">
+  <div class="agentpill"><img src="assets/icon_agent.svg" alt="">SWM2 Agent</div>
+<div class="stages">
+
+  <section class="card c1">
+    <div class="card-header"><div class="t"><span class="badge">I</span>Query understanding</div></div>
+    <div class="card-body">
+<div class="blk"><div class="ttl"><svg viewBox="0 0 16 16"><path d="M5.6 4 1.8 8l3.8 4M10.4 4l3.8 4-3.8 4" fill="none" stroke="#6c757d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>agent.py · query</div><div class="code">task  = <span class="f">parse</span>(query)
+place = <span class="q">"Namsan"</span>
+event = <span class="q">"flood"</span>
+rain  = 100  <span class="c"># mm/h</span>
+view  = <span class="q">"aerial"</span></div></div>
+      <div class="grp">
+        <div class="lbl">Destination: Namsan Mountain</div>
+        <div class="img map" role="img" aria-label="Map with Namsan Mountain destination pin"></div>
+      </div>
+      <div><span class="pill">37.5512°N, 126.9882°E</span></div>
+    </div>
+  </section>
+
+  <div class="link"><svg viewBox="0 0 7 5"><line x1="0" y1="2.5" x2="4.6" y2="2.5" stroke="#6c757d" stroke-width=".9"/><path d="M4.2 .6 L7 2.5 L4.2 4.4 Z" fill="#6c757d"/></svg><svg viewBox="0 0 7 5"><line x1="2.4" y1="2.5" x2="7" y2="2.5" stroke="#198754" stroke-width=".9"/><path d="M2.8 .6 L0 2.5 L2.8 4.4 Z" fill="#198754"/></svg></div>
+
+  <section class="card c2">
+    <div class="card-header"><div class="t"><span class="badge">II</span>Geographic grounding</div></div>
+    <div class="card-body">
+      <div class="tool"><img src="assets/icon_city_records.png" alt=""><span><span class="k">City records</span><span class="v">terrain · buildings</span></span></div>
+<div class="blk"><div class="ttl"><svg viewBox="0 0 16 16"><path d="M5.6 4 1.8 8l3.8 4M10.4 4l3.8 4-3.8 4" fill="none" stroke="#6c757d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>agent.py · evidence</div><div class="code">dem = <span class="f">lookup</span>(<span class="q">"COP30"</span>)
+bld = <span class="f">lookup</span>(<span class="q">"buildings"</span>)
+extent = z &lt;= z_low + τ</div></div>
+      <div class="grp">
+        <div>
+          <img class="fit" src="assets/elevation_aligned.jpg" alt="Elevation aligned to the reference view">
+          <img class="fit" src="assets/elevation_colorbar.jpg" alt="" style="height:2.4pt;margin-top:1pt;border-radius:0">
+          <div class="scale"><span>0 m</span><span>elevation</span><span>300 m</span></div>
+        </div>
+        <div class="note">τ&nbsp;=&nbsp;10&nbsp;m sets extent, not depth.</div>
+      </div>
+      <div class="alert">
+        <div class="lbl">Physics tool: flood estimate</div>
+        <div class="math">Σ<sub><i>i</i></sub>&thinsp;<i>A<sub>i</sub></i>(<i>h</i>&thinsp;−&thinsp;<i>z<sub>i</sub></i>)<sub>+</sub> = <i>cA</i>(<i>R</i>&thinsp;−&thinsp;<i>Q</i>)<sub>+</sub>Δ<i>t</i><br><i>d<sub>i</sub></i> = (<i>h</i>&thinsp;−&thinsp;<i>z<sub>i</sub></i>)<sub>+</sub></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="link"><svg viewBox="0 0 7 5"><line x1="0" y1="2.5" x2="4.6" y2="2.5" stroke="#6c757d" stroke-width=".9"/><path d="M4.2 .6 L7 2.5 L4.2 4.4 Z" fill="#6c757d"/></svg><svg viewBox="0 0 7 5"><line x1="2.4" y1="2.5" x2="7" y2="2.5" stroke="#198754" stroke-width=".9"/><path d="M2.8 .6 L0 2.5 L2.8 4.4 Z" fill="#198754"/></svg></div>
+
+  <section class="card c3">
+    <div class="card-header"><div class="t"><span class="badge">III</span>Camera planning</div></div>
+    <div class="card-body">
+      <div class="tool"><img src="assets/icon_image_db.png" alt=""><span><span class="k">Image database</span><span class="v">panoramas · poses</span></span></div>
+<div class="blk"><div class="ttl"><svg viewBox="0 0 16 16"><path d="M5.6 4 1.8 8l3.8 4M10.4 4l3.8 4-3.8 4" fill="none" stroke="#6c757d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>agent.py · camera</div><div class="code">route = <span class="f">plan_camera</span>(site)
+refs = <span class="f">retrieve</span>(route)
+pts = <span class="f">unproject</span>(refs)
+<span class="f">check_visibility</span>(route)</div></div>
+      <div class="grp">
+        <div class="img frust" role="img" aria-label="Target trajectory and reference camera frustums over the reconstructed city"></div>
+        <div class="legend"><span><i style="color:#16c45c"></i>target path</span><span><i style="color:#287DEB"></i>ref. cameras</span></div>
+      </div>
+      <div class="grp">
+        <div class="lbl">Retrieved references</div>
+        <div class="thumbs">
+          <img src="assets/ref1_original.jpg" alt=""><img src="assets/ref2_original.jpg" alt=""><img src="assets/ref3_original.jpg" alt="">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="link"><svg viewBox="0 0 7 5"><line x1="0" y1="2.5" x2="4.6" y2="2.5" stroke="#6c757d" stroke-width=".9"/><path d="M4.2 .6 L7 2.5 L4.2 4.4 Z" fill="#6c757d"/></svg><svg viewBox="0 0 7 5"><line x1="2.4" y1="2.5" x2="7" y2="2.5" stroke="#198754" stroke-width=".9"/><path d="M2.8 .6 L0 2.5 L2.8 4.4 Z" fill="#198754"/></svg></div>
+
+  <section class="card c4">
+    <div class="card-header"><div class="t"><span class="badge">IV</span>Simulation drafting</div></div>
+    <div class="card-body">
+      <div class="tool"><img src="assets/icon_scene_edit.png" alt=""><span><span class="k">Scene editing</span><span class="v">depth · segmentation</span></span></div>
+      <div class="grid-h"><span>Original</span><span>Guide</span><span>Draft</span></div>
+      <div class="thumbs">
+        <img src="assets/ref1_original.jpg" alt=""><img src="assets/ref1_guide.jpg" alt=""><img src="assets/ref1_draft.jpg" alt="">
+        <img src="assets/ref2_original.jpg" alt=""><img src="assets/ref2_guide.jpg" alt=""><img src="assets/ref2_draft.jpg" alt="">
+        <img src="assets/ref3_original.jpg" alt=""><img src="assets/ref3_guide.jpg" alt=""><img src="assets/ref3_draft.jpg" alt="">
+      </div>
+      <div class="blk jsonblk"><div class="ttl"><svg viewBox="0 0 16 16"><text x="8" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="#0d6efd" font-family="monospace">{}</text></svg>video_prompt.json</div>
+<div class="json"><span class="p">{</span><span class="k">"subjects"</span><span class="p">: [</span>
+  <span class="s">"flooded streets"</span><span class="p">,</span>
+  <span class="s">"submerged cars"</span><span class="p">],</span>
+ <span class="k">"setting"</span><span class="p">:</span>
+  <span class="s">"Huam-dong below Namsan"</span><span class="p">,</span>
+ <span class="k">"lighting"</span><span class="p">:</span>
+  <span class="s">"heavy rain, overcast"</span><span class="p">,</span>
+ <span class="k">"camera"</span><span class="p">:</span> <span class="s">"−22° tilt"</span><span class="p">,</span>
+ <span class="k">"action"</span><span class="p">:</span>
+  <span class="s">"water flows downhill"</span><span class="p">}</span></div></div>
+    </div>
+  </section>
+
+  <div class="link"><svg viewBox="0 0 7 5"><line x1="0" y1="2.5" x2="4.6" y2="2.5" stroke="#6c757d" stroke-width=".9"/><path d="M4.2 .6 L7 2.5 L4.2 4.4 Z" fill="#6c757d"/></svg><svg viewBox="0 0 7 5"><line x1="2.4" y1="2.5" x2="7" y2="2.5" stroke="#198754" stroke-width=".9"/><path d="M2.8 .6 L0 2.5 L2.8 4.4 Z" fill="#198754"/></svg></div>
+
+  <section class="card c5">
+    <div class="card-header"><div class="t"><span class="badge">V</span>Video generation</div></div>
+    <div class="card-body">
+      <div class="lbl" style="color:var(--bs-purple-emph)">Simulation video</div>
+      <div class="seq">
+        <figure><img src="assets/video_frame_110.jpg" alt="Generated aerial flood video, earlier frame"><figcaption>frame 110</figcaption></figure>
+        <figure><img src="assets/video_frame_220.jpg" alt="Generated aerial flood video, later frame"><figcaption>frame 220</figcaption></figure>
+      </div>
+      <div class="resp">
+        <div class="ttl"><img src="assets/icon_agent_mini.svg" alt="">Agent response</div>
+        <table>
+          <tr><td>Flood-prone area</td><td class="v">2.01 km²</td></tr>
+          <tr><td>Buildings at risk</td><td class="v">3,483</td></tr>
+          <tr><td>with basements</td><td class="v">1,757</td></tr>
+          <tr><td>Potential loss</td><td class="v">$193M–580M</td></tr>
+        </table>
+        <div class="note">Upper-bound estimate, assuming ≈&nbsp;0.7&nbsp;m of water.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="foot">
+  <span><svg viewBox="0 0 11 5"><line x1="0" y1="2.5" x2="8" y2="2.5" stroke="#6c757d" stroke-width="1"/><path d="M7.6 .5 L11 2.5 L7.6 4.5 Z" fill="#6c757d"/></svg><b>Forward:</b>&nbsp;share state and conditions</span>
+  <span class="g"><svg viewBox="0 0 11 5"><line x1="3" y1="2.5" x2="11" y2="2.5" stroke="#198754" stroke-width="1"/><path d="M3.4 .5 L0 2.5 L3.4 4.5 Z" fill="#198754"/></svg><b>Verification feedback:</b>&nbsp;refine camera, draft, and captions</span>
+</div>
+</div>
+
+<script>
+  // Layout check for headless renders (sh build.sh prints it): lists any box whose content overflows.
+  window.addEventListener('load', () => {
+    const bad = [];
+    document.querySelectorAll('.card-body').forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 1) bad.push('tall: ' + el.parentElement.className + ' ' + el.scrollHeight + ' > ' + el.clientHeight);
+    });
+    document.querySelectorAll('.card *, .top *, .foot *').forEach(el => {
+      const r = el.getBoundingClientRect(), c = el.closest('.card, .top, .foot').getBoundingClientRect();
+      if (r.width && (r.right > c.right + 0.5 || el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline'))
+        bad.push('wide: ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 28) + '" ' + el.scrollWidth + ' > ' + el.clientWidth);
+    });
+    const PT = 96 / 72;
+    document.querySelectorAll('.card-header .t, .card-header .s').forEach(el => {
+      const h = el.closest('.card-header').getBoundingClientRect();
+      const last = el.lastChild.nodeType === 3 ? (() => { const r = document.createRange(); r.selectNodeContents(el.lastChild); return r.getBoundingClientRect(); })() : el.lastElementChild.getBoundingClientRect();
+      const right = Math.max(last.right, el.scrollWidth + el.getBoundingClientRect().left);
+      if (right > h.right - 2 * PT) bad.push('tight header: "' + el.textContent.trim().slice(0, 28) + '" ' + ((h.right - right) / PT).toFixed(1) + 'pt right margin');
+    });
+    document.querySelectorAll('.card-header .s').forEach(el => {
+      const r = document.createRange(); r.selectNodeContents(el);
+      const tops = [...new Set([...r.getClientRects()].map(x => Math.round(x.top)))].sort((a, b) => a - b);
+      const words = el.textContent.trim().split(/\s+/), lastTop = tops[tops.length - 1];
+      let onLast = 0, node = el.firstChild, off = 0;
+      words.forEach(w => { const i = el.textContent.indexOf(w, off); off = i + w.length; const wr = document.createRange(); wr.setStart(node, i); wr.setEnd(node, off); if (Math.round(wr.getBoundingClientRect().top) === lastTop) onLast++; });
+      if (tops.length !== 2 || onLast < 3) bad.push('subtitle: "' + el.textContent.trim() + '" lines=' + tops.length + ' last-line words=' + onLast);
+    });
+    const pre = document.createElement('pre'); pre.id = 'layout-report'; pre.style.display = 'none';
+    pre.textContent = bad.length ? bad.join('\n') : 'OK';
+    document.body.appendChild(pre);
+  });
+</script>
+<script>
+(() => {
+  const BASE_W = 660;   // figure width in px (495 pt)
+  const fit = () => { if (window.parent === window) return; const s = window.innerWidth / BASE_W; document.body.classList.add('fit'); document.documentElement.style.zoom = s; };
+  const RMQ = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let visible = false;
+  const watchVis = (start) => { if (!('IntersectionObserver' in window)) { visible = true; start(); return; }
+    let started = false; new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; if (visible && !started) { started = true; start(); } }), {threshold: .25}).observe(document.body); };
+  const waitVis = async () => { while (!visible) await sleep(400); };
+
+  fit(); addEventListener('resize', fit);
+  if (RMQ) return;
+  const q = s => [...document.querySelectorAll(s)];
+  const cards = q('.stages .card'), links = q('.stages .link'), top = q('.top .search')[0], pill = q('.agentpill')[0], down = q('.down')[0], foot = q('.foot')[0];
+  [top, down, pill, ...cards, ...links, foot].forEach(n => n && n.classList.add('fx'));
+  [down, pill, ...cards, ...links, foot].forEach(n => n && n.classList.add('pre'));
+  // forward (gray) and feedback (green) lines inside each link; moving dashes when active
+  const fwd = links.map(l => l.querySelectorAll('svg')[0].querySelector('line')), back = links.map(l => l.querySelectorAll('svg')[1].querySelector('line'));
+  const setFlow = (lines, on, cls) => lines.forEach(l => l && l.classList.toggle(cls, on));
+  const hl = (n, on) => n && n.classList.toggle('hl', on);
+  async function reveal() {
+    for (const n of [down, pill]) { n.classList.remove('pre'); await sleep(160); }
+    for (let i = 0; i < cards.length; i++) { cards[i].classList.remove('pre'); await sleep(170); if (links[i]) links[i].classList.remove('pre'); }
+    foot.classList.remove('pre');
+  }
+  async function loop() {
+    await sleep(700);
+    for (;;) {
+      await waitVis();
+      foot.classList.add('on-f');
+      hl(top, true); await sleep(900); hl(top, false);
+      hl(pill, true); await sleep(500); hl(pill, false);
+      for (let i = 0; i < cards.length; i++) {
+        hl(cards[i], true); await sleep(1250);
+        if (i < links.length) { setFlow([fwd[i]], true, 'fl'); await sleep(450); }
+        hl(cards[i], false); setFlow(fwd, false, 'fl');
+      }
+      foot.classList.remove('on-f'); foot.classList.add('on-b');
+      setFlow(back, true, 'flb'); [1, 2, 3].forEach(i => hl(cards[i], true));
+      await sleep(2200);
+      setFlow(back, false, 'flb'); cards.forEach(c => hl(c, false)); foot.classList.remove('on-b');
+      await sleep(1400);
+    }
+  }
+  watchVis(async () => { await reveal(); loop(); });
+})();
+</script>
+</body>
+</html>
