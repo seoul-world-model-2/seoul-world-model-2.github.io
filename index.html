@@ -414,6 +414,11 @@ footer a:hover{color:var(--ink-2)}
 .abs{max-width:920px;margin:0 auto 64px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--bg-soft);padding:30px 44px 36px;display:grid;gap:16px}
 .abs::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--green),var(--sky),var(--violet))}
 .abs-h{display:flex;justify-content:center;padding-bottom:14px;border-bottom:1px solid var(--line-2)}
+/* method clip after the abstract (12-04): the summary video's Method scene, looping */
+.mclip{max-width:1120px;margin:0 auto 64px;display:grid;gap:12px}
+.mclip .frame{border-radius:var(--r)}
+.mclip figcaption{max-width:920px;margin:0 auto;font-size:14px;line-height:22px;color:var(--ink-2);text-align:center}
+.mclip figcaption b{color:var(--ink);font-weight:600}
 .abs-k{font:500 14px/18px var(--f-mono);letter-spacing:.12em;letter-spacing:.08em;text-transform:uppercase;color:var(--green-ink)}
 .abs p{font-size:18px;line-height:30px;color:var(--ink-2);text-align:justify;hyphens:auto}
 .abs p b{color:var(--ink);font-weight:600;background:linear-gradient(transparent 62%,rgba(5,194,122,.16) 62%)}
@@ -747,6 +752,10 @@ footer a:hover{color:var(--ink-2)}
       <p>To mitigate these limitations, we present Seoul World Model 2 (SWM2), an agentic world simulator that makes these decisions from a natural-language query and observes the city from street level to aerial views. Its agentic workflow derives scenario constraints from terrain, building, and other geospatial records, and plans a camera route at the altitude the scenario calls for. It then edits the retrieved references into a <i>simulation draft</i> that shows the scenario&rsquo;s extent and progression while preserving the surrounding cityscape, and the world model synthesizes the dynamics between these states. To observe the city from above, we synthesize flight videos from sparse aerial panoramas. The world model is trained jointly on aerial and street-level videos, with camera motion normalized to a shared scale so that the same camera control applies at both altitudes.</p>
       <p>SWM2 reduces street-level FVD by <b class="num">27.3%</b> and aerial camera error by <b class="num">65.9%</b> relative to SWM1. It also achieves the best simulation performance among the evaluated video world models and video editing models.</p>
     </div>
+    <figure class="mclip reveal">
+      <div class="frame"><video data-auto muted loop playsinline preload="metadata" poster="media/v2/p/method_clip.jpg" data-src="media/v2/v/method_clip.mp4" aria-label="How SWM2 simulates an overpass collapse: SWM1 conditions, the conflict between the caption and the reference images, and the SWM2 agent planning the simulation with simulation drafts and a timed caption"></video></div>
+      <figcaption><b>SWM2 plans the whole simulation.</b> SWM1 changes only the caption, so its reference images still show the scene before the event. The SWM2 agent edits the references into simulation drafts and writes a timed caption that matches them.</figcaption>
+    </figure>
     <div class="sec-head reveal">
       <span class="eyebrow">Method</span>
       <h2>Agentic workflow and video world model</h2>
